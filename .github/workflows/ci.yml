@@ -1,0 +1,24 @@
+name: eFuseRT Host & Static Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run C11 ASan/UBSan Host Test Suite
+        run: bash tests/run_host_tests.sh
+      - name: Run Python Host Tool Self-Test
+        run: python3 tools/efuse_host.py self-test
+      - name: Syntax-Check STM32G474 Target Modules (Compile-Only)
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only \
+            -Ishared -Icore -Ibootloader -Iapp -Iapp/drivers \
+            app/app_ota.c app/app_power.c app/app_ui.c app/app_tasks.c \
+            app/app_main.c app/drivers/hal_board_g474.c \
+            bootloader/boot_jump.c bootloader/boot_main.c
